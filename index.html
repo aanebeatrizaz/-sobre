@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Missão Nutrição Animal</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="container-laboratorio">
+    <!-- Cabeçalho com placar e rodada -->
+    <header class="cabecalho">
+      <div class="titulo-grupo">
+        <span class="cracha">BIO-LAB 8ºC</span>
+        <h1>Missão Nutrição Animal</h1>
+      </div>
+      <div class="painel-status" aria-live="polite">
+        <div class="caixa-status">
+          <span class="rotulo">Amostra</span>
+          <strong id="texto-rodada">1 / 8</strong>
+        </div>
+        <div class="caixa-status">
+          <span class="rotulo">Pontos</span>
+          <strong id="texto-pontos">0</strong>
+        </div>
+      </div>
+    </header>
+
+    <!-- Tela Inicial -->
+    <section id="tela-inicial" class="cartao-bancada">
+      <div class="icone-grande" aria-hidden="true">🔬</div>
+      <h2>Bem-vindo ao Laboratório!</h2>
+      <p class="descricao">
+        Sua missão é analisar 8 amostras de animais e classificar o hábito alimentar de cada um na cadeia alimentar.
+      </p>
+      <ul class="guia-rapido">
+        <li><strong>Herbívoro:</strong> come apenas plantas e vegetais.</li>
+        <li><strong>Carnívoro:</strong> come apenas outros animais.</li>
+        <li><strong>Onívoro:</strong> come tanto plantas quanto outros animais.</li>
+      </ul>
+      <button id="botao-comecar" class="botao-principal" type="button">
+        Iniciar Análise
+      </button>
+    </section>
+
+    <!-- Tela do Jogo -->
+    <section id="tela-jogo" class="cartao-bancada oculto">
+      <div class="barra-progresso-fundo" aria-hidden="true">
+        <div id="barra-progresso" class="barra-progresso-preenchimento"></div>
+      </div>
+
+      <div class="visor-amostra">
+        <span id="nivel-amostra" class="etiqueta-nivel">Nível: Básico</span>
+        <div id="emoji-animal" class="emoji-animal" aria-hidden="true">🐄</div>
+        <h2 id="nome-animal" class="nome-animal">Vaca</h2>
+        <p id="dica-animal" class="dica-animal">Passa o dia pastando no campo.</p>
+      </div>
+
+      <p class="pergunta-acao">Qual é a classificação alimentar deste animal?</p>
+
+      <!-- Botões de resposta -->
+      <div class="grupo-botoes">
+        <button class="botao-opcao" data-tipo="Herbívoro" type="button">
+          <span class="icone-opcao" aria-hidden="true">🌿</span>
+          <span>Herbívoro</span>
+        </button>
+        <button class="botao-opcao" data-tipo="Carnívoro" type="button">
+          <span class="icone-opcao" aria-hidden="true">🥩</span>
+          <span>Carnívoro</span>
+        </button>
+        <button class="botao-opcao" data-tipo="Onívoro" type="button">
+          <span class="icone-opcao" aria-hidden="true">🍽️</span>
+          <span>Onívoro</span>
+        </button>
+      </div>
+
+      <!-- Caixa de explicação após clicar -->
+      <div id="caixa-feedback" class="caixa-feedback oculto" aria-live="polite">
+        <p id="titulo-feedback" class="titulo-feedback"></p>
+        <p id="explicacao-feedback" class="explicacao-feedback"></p>
+        <button id="botao-proximo" class="botao-principal" type="button">
+          Próxima Amostra
+        </button>
+      </div>
+    </section>
+
+    <!-- Tela Final -->
+    <section id="tela-final" class="cartao-bancada oculto">
+      <div class="icone-grande" aria-hidden="true">🏆</div>
+      <h2>Relatório Concluído!</h2>
+      <p id="mensagem-final" class="descricao"></p>
+      
+      <div class="resumo-final">
+        <div class="dado-final">
+          <span>Pontuação Final</span>
+          <strong id="pontos-finais">0 / 80</strong>
+        </div>
+        <div class="dado-final">
+          <span>Acertos</span>
+          <strong id="acertos-finais">0 de 8</strong>
+        </div>
+      </div>
+
+      <button id="botao-reiniciar" class="botao-principal" type="button">
+        Nova Análise
+      </button>
+    </section>
+  </main>
+
+  <script src="game.js"></script>
+</body>
+</html>
