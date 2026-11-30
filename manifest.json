@@ -1,16 +1,28 @@
 {
-  "slug": "meu-jogo",
-  "title": "Nome do meu jogo",
-  "author": "Seu nome",
-  "authorClass": "Sua turma",
-  "discipline": "Matemática",
-  "grades": ["6º", "7º"],
-  "tags": ["palavra-chave", "outra-palavra"],
-  "description": "Uma frase curta que explica o que o jogo ensina.",
-  "instructions": "Como jogar, em uma ou duas frases.",
-  "duration": 5,
+  "slug": "missao-nutricao-animal",
+  "title": "Missão Nutrição Animal",
+  "author": "Ane Beatriz",
+  "authorClass": "8C",
+  "discipline": "Programação e Robótica",
+  "grades": [
+    "6º ano",
+    "7º ano",
+    "8º ano",
+    "9º ano"
+  ],
+  "tags": [
+    "ciencias",
+    "animais",
+    "cadeia-alimentar",
+    "herbivoro",
+    "carnivoro",
+    "onivoro"
+  ],
+  "description": "Analise 8 amostras no laboratório de ciências e classifique cada animal como herbívoro, carnívoro ou onívoro.",
+  "instructions": "Observe o animal e a dica na tela do laboratório. Clique no botão correspondente ao hábito alimentar dele (Herbívoro, Carnívoro ou Onívoro) para somar pontos e ler a explicação científica.",
+  "duration": 3,
   "version": "1.0.0",
   "entry": "index.html",
   "cover": "cover.svg",
-  "createdAt": "2026-11-02"
+  "createdAt": "2026-11-30"
 }

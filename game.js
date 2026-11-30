@@ -1,217 +1,259 @@
-/*
- * MODELO DE JOGO — Jogos VR
- * -------------------------
- * Este arquivo é seu. Troque a lógica, o placar e as regras.
- * O que NÃO deve mudar é o contrato com o portal, explicado abaixo.
- */
-(function () {
-  "use strict";
+// Lista das 8 amostras do laboratório em ordem crescente de dificuldade
+const listaAmostras = [
+  {
+    nome: "Vaca",
+    emoji: "🐄",
+    nivel: "Nível 1: Básico",
+    dica: "Passa o dia pastando e mastigando capim no campo.",
+    tipoCorreto: "Herbívoro",
+    explicacao: "A vaca é herbívora porque se alimenta exclusivamente de plantas, como capim, folhas e feno."
+  },
+  {
+    nome: "Leão",
+    emoji: "🦁",
+    nivel: "Nível 1: Básico",
+    dica: "Caça grandes animais na savana africana.",
+    tipoCorreto: "Carnívoro",
+    explicacao: "O leão é carnívoro porque sua dieta é formada apenas pela carne de outros animais, como zebras e antílopes."
+  },
+  {
+    nome: "Porco",
+    emoji: "🐖",
+    nivel: "Nível 2: Intermediário",
+    dica: "Come raízes, frutas, sementes e também pequenos insetos ou larvas.",
+    tipoCorreto: "Onívoro",
+    explicacao: "O porco é onívoro porque seu sistema digestivo aproveita tanto alimentos de origem vegetal quanto animal."
+  },
+  {
+    nome: "Coelho",
+    emoji: "🐇",
+    nivel: "Nível 2: Intermediário",
+    dica: "Tem dentes incisivos que crescem sempre para roer vegetais.",
+    tipoCorreto: "Herbívoro",
+    explicacao: "O coelho é herbívoro e come folhas, talos, raízes e ervas para obter energia."
+  },
+  {
+    nome: "Tubarão-branco",
+    emoji: "🦈",
+    nivel: "Nível 2: Intermediário",
+    dica: "Predador marinho com várias fileiras de dentes serrilhados.",
+    tipoCorreto: "Carnívoro",
+    explicacao: "O tubarão-branco é carnívoro e se alimenta de peixes, focas e outros animais marinhos."
+  },
+  {
+    nome: "Urso-pardo",
+    emoji: "🐻",
+    nivel: "Nível 3: Desafio",
+    dica: "Adora frutas silvestres e mel, mas também pesca salmões nos rios.",
+    tipoCorreto: "Onívoro",
+    explicacao: "Apesar do tamanho de predador, o urso-pardo é onívoro: grande parte da dieta dele vem de frutas e plantas, além de peixes."
+  },
+  {
+    nome: "Tartaruga-verde",
+    emoji: "🐢",
+    nivel: "Nível 3: Desafio",
+    dica: "Quando adulta, nada pelos oceanos procurando algas e gramas marinhas.",
+    tipoCorreto: "Herbívoro",
+    explicacao: "A tartaruga-verde adulta é uma das poucas tartarugas marinhas herbívoras, alimentando-se principalmente de algas."
+  },
+  {
+    nome: "Guaxinim",
+    emoji: "🦝",
+    nivel: "Nível 3: Desafio",
+    dica: "Muito adaptável: come frutas, nozes, ovos, rãs e pequenos peixes.",
+    tipoCorreto: "Onívoro",
+    explicacao: "O guaxinim é um típico onívoro oportunista, comendo o que encontra disponível entre vegetais e pequenos animais."
+  }
+];
 
-  // 1. Configuração: mude à vontade.
-  var CONFIG = {
-    rounds: 10,
-    title: "Clique no Alvo",
-  };
+// Variáveis que controlam o estado do jogo
+let rodadaAtual = 0;
+let pontos = 0;
+let totalAcertos = 0;
+let tempoInicio = 0;
+const pontosPorAcerto = 10;
+const pontuacaoMaxima = listaAmostras.length * pontosPorAcerto;
 
-  var state = {
-    score: 0,
-    round: 0,
-    startedAt: null,
-    finished: false,
-    timerId: null,
-  };
+// Pegando os elementos da tela (HTML)
+const telaInicial = document.getElementById("tela-inicial");
+const telaJogo = document.getElementById("tela-jogo");
+const telaFinal = document.getElementById("tela-final");
 
-  var els = {
-    board: document.getElementById("board"),
-    score: document.getElementById("score"),
-    total: document.getElementById("total"),
-    timer: document.getElementById("timer"),
-    hint: document.getElementById("start-hint"),
-    restart: document.getElementById("restart"),
-    result: document.getElementById("result"),
-    resultText: document.getElementById("result-text"),
-    playAgain: document.getElementById("play-again"),
-  };
+const textoRodada = document.getElementById("texto-rodada");
+const textoPontos = document.getElementById("texto-pontos");
+const barraProgresso = document.getElementById("barra-progresso");
 
-  // 2. Avisa o portal que o jogo carregou.
+const nivelAmostra = document.getElementById("nivel-amostra");
+const emojiAnimal = document.getElementById("emoji-animal");
+const nomeAnimal = document.getElementById("nome-animal");
+const dicaAnimal = document.getElementById("dica-animal");
+
+const botoesOpcao = document.querySelectorAll(".botao-opcao");
+const caixaFeedback = document.getElementById("caixa-feedback");
+const tituloFeedback = document.getElementById("titulo-feedback");
+const explicacaoFeedback = document.getElementById("explicacao-feedback");
+
+const botaoComecar = document.getElementById("botao-comecar");
+const botaoProximo = document.getElementById("botao-proximo");
+const botaoReiniciar = document.getElementById("botao-reiniciar");
+
+const mensagemFinal = document.getElementById("mensagem-final");
+const pontosFinais = document.getElementById("pontos-finais");
+const acertosFinais = document.getElementById("acertos-finais");
+
+// Função para avisar o portal sobre a altura atual da tela
+function avisarAlturaPortal() {
+  const alturaDocumento = document.documentElement.scrollHeight;
+  window.parent.postMessage({ type: "vrgame:resize", height: alturaDocumento }, "*");
+}
+
+// Função para iniciar ou reiniciar a partida
+function iniciarJogo() {
+  rodadaAtual = 0;
+  pontos = 0;
+  totalAcertos = 0;
+  tempoInicio = Date.now();
+
+  textoPontos.textContent = "0";
+  telaInicial.classList.add("oculto");
+  telaFinal.classList.add("oculto");
+  telaJogo.classList.remove("oculto");
+
+  mostrarRodada();
+}
+
+// Função que carrega o animal da rodada atual na tela
+function mostrarRodada() {
+  const amostra = listaAmostras[rodadaAtual];
+
+  textoRodada.textContent = (rodadaAtual + 1) + " / " + listaAmostras.length;
+  const porcentagem = ((rodadaAtual + 1) / listaAmostras.length) * 100;
+  barraProgresso.style.width = porcentagem + "%";
+
+  nivelAmostra.textContent = amostra.nivel;
+  emojiAnimal.textContent = amostra.emoji;
+  nomeAnimal.textContent = amostra.nome;
+  dicaAnimal.textContent = amostra.dica;
+
+  // Esconde a caixa de resposta e libera os 3 botões
+  caixaFeedback.classList.add("oculto");
+  caixaFeedback.classList.remove("acerto", "erro");
+
+  botoesOpcao.forEach(function (botao) {
+    botao.disabled = false;
+  });
+
+  if (rodadaAtual === listaAmostras.length - 1) {
+    botaoProximo.textContent = "Ver Relatório Final";
+  } else {
+    botaoProximo.textContent = "Próxima Amostra";
+  }
+
+  avisarAlturaPortal();
+}
+
+// Função executada quando o jogador escolhe uma opção
+function verificarResposta(tipoEscolhido) {
+  const amostra = listaAmostras[rodadaAtual];
+  const acertou = tipoEscolhido === amostra.tipoCorreto;
+
+  // Trava os botões para não clicar duas vezes
+  botoesOpcao.forEach(function (botao) {
+    botao.disabled = true;
+  });
+
+  if (acertou) {
+    pontos += pontosPorAcerto;
+    totalAcertos += 1;
+    textoPontos.textContent = pontos;
+    caixaFeedback.classList.add("acerto");
+    tituloFeedback.textContent = "✅ Análise correta! (+" + pontosPorAcerto + " pontos)";
+  } else {
+    caixaFeedback.classList.add("erro");
+    tituloFeedback.textContent = "❌ Não foi dessa vez! Resposta certa: " + amostra.tipoCorreto;
+  }
+
+  explicacaoFeedback.textContent = amostra.explicacao;
+  caixaFeedback.classList.remove("oculto");
+  avisarAlturaPortal();
+}
+
+// Função para avançar para a próxima rodada ou encerrar o jogo
+function avancarRodada() {
+  rodadaAtual += 1;
+
+  if (rodadaAtual < listaAmostras.length) {
+    mostrarRodada();
+  } else {
+    finalizarJogo();
+  }
+}
+
+// Função que mostra o resultado final e envia a pontuação ao portal
+function finalizarJogo() {
+  telaJogo.classList.add("oculto");
+  telaFinal.classList.remove("oculto");
+
+  pontosFinais.textContent = pontos + " / " + pontuacaoMaxima;
+  acertosFinais.textContent = totalAcertos + " de " + listaAmostras.length;
+
+  if (totalAcertos === listaAmostras.length) {
+    mensagemFinal.textContent = "Excelente trabalho, cientista! Você acertou todas as amostras do laboratório.";
+  } else if (totalAcertos >= 5) {
+    mensagemFinal.textContent = "Muito bem! Você mandou super bem na classificação dos hábitos alimentares.";
+  } else {
+    mensagemFinal.textContent = "Bom esforço! Que tal fazer uma nova análise para treinar ainda mais?";
+  }
+
+  const tempoTotalMs = Date.now() - tempoInicio;
+
+  // Envia o resultado final para o portal escolar
+  window.parent.postMessage({
+    type: "vrgame:finish",
+    score: pontos,
+    maxScore: pontuacaoMaxima,
+    timeMs: tempoTotalMs,
+    detail: { jogo: "missao-nutricao-animal" }
+  }, "*");
+
+  avisarAlturaPortal();
+}
+
+// Eventos de clique nos botões
+botaoComecar.addEventListener("click", iniciarJogo);
+botaoProximo.addEventListener("click", avancarRodada);
+botaoReiniciar.addEventListener("click", iniciarJogo);
+
+botoesOpcao.forEach(function (botao) {
+  botao.addEventListener("click", function () {
+    const tipo = botao.getAttribute("data-tipo");
+    verificarResposta(tipo);
+  });
+});
+
+// Escuta mensagens enviadas pelo portal (tema claro/escuro e tela cheia)
+window.addEventListener("message", function (evento) {
+  const dados = evento.data;
+  if (!dados || typeof dados !== "object") return;
+
+  if (dados.type === "vrgame:theme" && dados.theme) {
+    document.documentElement.setAttribute("data-theme", dados.theme);
+  }
+
+  if (dados.type === "vrgame:fullscreen") {
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(function () {});
+    } else {
+      document.documentElement.requestFullscreen().catch(function () {});
+    }
+  }
+});
+
+// Atualiza a altura se o tamanho da janela mudar
+window.addEventListener("resize", avisarAlturaPortal);
+
+// Avisa o portal assim que o jogo terminar de carregar
+window.addEventListener("load", function () {
   window.parent.postMessage({ type: "vrgame:ready" }, "*");
-
-  function formatTime(ms) {
-    return (ms / 1000).toFixed(1).replace(".", ",") + "s";
-  }
-
-  function startTimer() {
-    if (state.startedAt) return;
-    state.startedAt = Date.now();
-    state.timerId = window.setInterval(function () {
-      els.timer.textContent = formatTime(Date.now() - state.startedAt);
-    }, 100);
-  }
-
-  function stopTimer() {
-    if (state.timerId) {
-      window.clearInterval(state.timerId);
-      state.timerId = null;
-    }
-  }
-
-  function spawnTarget() {
-    var old = els.board.querySelector(".target");
-    if (old) old.remove();
-
-    var size = 64;
-    var maxX = Math.max(0, els.board.clientWidth - size - 8);
-    var maxY = Math.max(0, els.board.clientHeight - size - 8);
-
-    var button = document.createElement("button");
-    button.type = "button";
-    button.className = "target";
-    button.setAttribute("aria-label", "Alvo " + (state.round + 1));
-    button.style.left = 4 + Math.random() * maxX + "px";
-    button.style.top = 4 + Math.random() * maxY + "px";
-    button.addEventListener("click", hitTarget);
-    els.board.appendChild(button);
-    button.focus();
-  }
-
-  function hitTarget() {
-    if (state.finished) return;
-    startTimer();
-
-    state.score += 1;
-    state.round += 1;
-    els.score.textContent = String(state.score);
-
-    if (state.round >= CONFIG.rounds) {
-      finish();
-      return;
-    }
-
-    spawnTarget();
-  }
-
-  function finish() {
-    state.finished = true;
-    stopTimer();
-    var timeMs = state.startedAt ? Date.now() - state.startedAt : 0;
-
-    els.result.hidden = false;
-    els.resultText.textContent =
-      "Você acertou " +
-      state.score +
-      " de " +
-      CONFIG.rounds +
-      " alvos em " +
-      formatTime(timeMs) +
-      ".";
-
-    // 3. Avisa o portal que a partida terminou e envia o resultado.
-    window.parent.postMessage(
-      {
-        type: "vrgame:finish",
-        score: state.score,
-        maxScore: CONFIG.rounds,
-        timeMs: timeMs,
-        detail: { mode: "template" },
-      },
-      "*"
-    );
-  }
-
-  function reset() {
-    stopTimer();
-    state.score = 0;
-    state.round = 0;
-    state.startedAt = null;
-    state.finished = false;
-    els.score.textContent = "0";
-    els.timer.textContent = "0,0s";
-    els.result.hidden = true;
-    els.hint.hidden = false;
-    els.total.textContent = String(CONFIG.rounds);
-
-    var old = els.board.querySelector(".target");
-    if (old) old.remove();
-  }
-
-  // 4. O portal avisa se o tema é claro ou escuro.
-  function applyTheme(theme) {
-    if (theme === "dark" || theme === "light") {
-      document.documentElement.dataset.theme = theme;
-    }
-  }
-
-  // Na nova aba não existe portal: ?theme= > localStorage > preferência do sistema.
-  function preferredTheme() {
-    try {
-      var fromQuery = new URLSearchParams(window.location.search).get("theme");
-      if (fromQuery === "dark" || fromQuery === "light") return fromQuery;
-    } catch (error) {
-      // URLSearchParams indisponível: segue para a próxima opção
-    }
-
-    try {
-      var saved = window.localStorage.getItem("theme");
-      if (saved === "dark" || saved === "light") return saved;
-    } catch (error) {
-      // armazenamento bloqueado: usa a preferência do sistema
-    }
-
-    return window.matchMedia("(prefers-color-scheme: dark)").matches
-      ? "dark"
-      : "light";
-  }
-
-  var lastHeight = 0;
-
-  function reportHeight() {
-    var height = Math.ceil(document.body.getBoundingClientRect().height);
-    if (Math.abs(height - lastHeight) < 4) return;
-    lastHeight = height;
-    window.parent.postMessage({ type: "vrgame:resize", height: height }, "*");
-  }
-
-  window.addEventListener("message", function (event) {
-    if (!event.data) return;
-
-    if (event.data.type === "vrgame:theme") {
-      applyTheme(event.data.theme);
-    }
-
-    if (event.data.type === "vrgame:fullscreen") {
-      document.documentElement.classList.toggle(
-        "is-fullscreen",
-        Boolean(event.data.fullscreen)
-      );
-    }
-  });
-
-  els.board.addEventListener("pointerdown", function () {
-    if (state.round === 0 && !state.finished) {
-      els.hint.hidden = true;
-      spawnTarget();
-    }
-  });
-
-  els.restart.addEventListener("click", reset);
-  els.playAgain.addEventListener("click", reset);
-
-  applyTheme(preferredTheme());
-
-  if (window.self === window.top) {
-    document.documentElement.classList.add("is-standalone");
-  }
-
-  window.addEventListener("storage", function (event) {
-    if (event.key === "theme") applyTheme(event.newValue);
-  });
-
-  window.addEventListener("resize", reportHeight);
-  if ("ResizeObserver" in window) {
-    new ResizeObserver(reportHeight).observe(document.body);
-  }
-  window.requestAnimationFrame(reportHeight);
-
-  els.total.textContent = String(CONFIG.rounds);
-  document.getElementById("title").textContent = CONFIG.title;
-})();
+  avisarAlturaPortal();
+});
